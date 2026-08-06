@@ -198,7 +198,7 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"employeeLeaveDateTime\":\"{expirationDate}\"')+(f',\"otherMails\":[\"{requesterEmail}\"]' if requesterEmail else '') +\"}\"}"
+            - body: "${\"{\"+(f'\"employeeLeaveDateTime\":\"{expirationDate}\"')+\"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
@@ -222,7 +222,7 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"accountEnabled\":true, \"otherMails\":[\"'+ requesterEmail +'\"], \"employeeLeaveDateTime\":\"{expirationDate}\"')+\"}\"}"
+            - body: "${\"{\"+(f'\"accountEnabled\":true, \"employeeLeaveDateTime\":\"{expirationDate}\"')+\"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
@@ -340,7 +340,7 @@ extensions:
           'y': 320
       SUCCESS:
         b0d521db-1dc6-426c-1a6b-26a6d33fcc64:
-          x: 1240
+          x: 1560
           'y': 960
         386c4d97-6a3a-a585-122c-f3203991eb99:
           x: 480

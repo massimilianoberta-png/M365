@@ -83,7 +83,7 @@ flow:
           io.cloudslang.base.http.http_client_post:
             - url: "${graph_base_url + '/invitations'}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${'{\"invitedUserEmailAddress\": \"'+mail+'\",\"invitedUserDisplayName\": \"'+displayName+'\",\"inviteRedirectUrl\": \"https://myapps.microsoft.com\",\"sendInvitationMessage\": true, \"resetRedemption\": '+reset+'}'}"
+            - body: "${'{\"invitedUserEmailAddress\": \"'+mail+'\",\"invitedUserDisplayName\": \"'+displayName+'\",\"inviteRedirectUrl\": \"https://myapps.microsoft.com\",\"sendInvitationMessage\": true, \"resetRedemption\": false}'}"
             - content_type: application/json
         publish:
           - invitationResponse: '${return_result}'
@@ -106,7 +106,7 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"otherMails\":[\"{requesterEmail}\"\"]' if requesterEmail else '')+(f'\",employeeLeaveDateTime\":\"{expirationDate}\"' if expirationDate else '')+ \"}\"}"
+            - body: "${\"{\"+(f'\"employeeLeaveDateTime\":\"{expirationDate}\"')+ \"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
@@ -183,7 +183,7 @@ flow:
           io.cloudslang.base.utils.is_true:
             - bool_value: '${accountEnabled}'
         navigate:
-          - 'TRUE': get_externalUserState
+          - 'TRUE': externalUserStateChangeDateTime
           - 'FALSE': guest_user_disabled
     - guest_user_disabled:
         do:
@@ -211,9 +211,9 @@ flow:
             - date: '${externalUserStateChangeDateTime}'
         publish:
           - days
-          - reset: '${cs_to_lower(str(int(days.strip() or 0) > 30))}'
+          - reset: '${cs_to_lower(str(int(days.strip() or 0) <= 30))}'
         navigate:
-          - SUCCESS: send_invitation
+          - SUCCESS: get_externalUserState
     - string_equals:
         do:
           io.cloudslang.base.strings.string_equals:
@@ -238,7 +238,7 @@ flow:
           io.cloudslang.base.utils.is_null:
             - variable: '${expirationDate}'
         navigate:
-          - IS_NULL: sleep
+          - IS_NULL: update_user_success
           - IS_NOT_NULL: convert_epoc
     - display_name:
         do:
@@ -248,7 +248,7 @@ flow:
         publish:
           - displayName: "${return_result.strip('[]\"')}"
         navigate:
-          - SUCCESS: externalUserStateChangeDateTime
+          - SUCCESS: send_invitation
           - FAILURE: on_failure
     - on_failure:
         - do_nothing_1:
@@ -270,7 +270,7 @@ extensions:
     steps:
       update_user:
         x: 1400
-        'y': 760
+        'y': 640
       start:
         x: 80
         'y': 120
@@ -279,23 +279,23 @@ extensions:
         'y': 120
       get_id:
         x: 1880
-        'y': 760
+        'y': 840
       update_user_success:
         x: 1080
-        'y': 760
+        'y': 840
         navigate:
           878e1135-068c-9424-63d3-ddbcb26d734c:
             targetId: 4304b1a2-5758-29f9-13b0-43f422dfb439
             port: SUCCESS
       externalUserStateChangeDateTime:
-        x: 1880
+        x: 1400
         'y': 120
       encode_url:
         x: 400
         'y': 120
       display_name:
-        x: 1720
-        'y': 120
+        x: 1880
+        'y': 320
       guest_user_disabled:
         x: 1240
         'y': 320
@@ -307,14 +307,14 @@ extensions:
         x: 240
         'y': 120
       convert_epoc:
-        x: 1760
-        'y': 600
+        x: 1720
+        'y': 640
       days_diff:
-        x: 1880
-        'y': 360
-      string_equals:
         x: 1560
         'y': 120
+      string_equals:
+        x: 1720
+        'y': 320
       send_invitation:
         x: 1880
         'y': 480
@@ -329,7 +329,7 @@ extensions:
             targetId: fa439409-8cd2-d618-fd0e-ddeb133652d3
             port: FAILURE
       get_externalUserState:
-        x: 1400
+        x: 1720
         'y': 120
       guest_user_not_exists:
         x: 880
@@ -340,13 +340,13 @@ extensions:
             port: SUCCESS
       sleep:
         x: 1560
-        'y': 760
+        'y': 640
       id_equal_to_null:
         x: 880
         'y': 120
       is_null:
-        x: 1760
-        'y': 760
+        x: 1720
+        'y': 840
       get_accountEnabled:
         x: 1080
         'y': 120
@@ -371,7 +371,7 @@ extensions:
       SUCCESS:
         4304b1a2-5758-29f9-13b0-43f422dfb439:
           x: 880
-          'y': 760
+          'y': 840
         0b63c8ef-52b7-3c0b-2ec8-f01dfb3865e6:
           x: 560
-          'y': 680
+          'y': 640

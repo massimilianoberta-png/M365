@@ -126,7 +126,7 @@ flow:
             - expirationDate: "${(expirationDate if expirationDate else \"\").strip('\"')}"
         publish:
           - status: Failed
-          - log: "${f'[NEW-ERR-001] Guest account already exists in Microsoft Entra ID; Guest Email Address: {mail}; Account Status: {accountEnabled}; Invitation Status: {externalUserState}; Expiration Date: {cs_substring((expirationDate if expirationDate else \"\"),0,10)}; No new guest account was created as the account already exists in the directory. Please refer to the account information above for the current account and invitation status.'}"
+          - log: "${f'[NEW-ERR-001] Guest account already exists, creation request cannot be processed; Guest Email Address: {mail}; Account Status: {accountEnabled}; Invitation Status: {externalUserState}; Expiration Date: {cs_substring((expirationDate if expirationDate else \"\"),0,10)}; No new guest account was created as the account already exists in the directory. Please refer to the account information above for the current account and invitation status.'}"
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: on_failure
@@ -154,7 +154,7 @@ flow:
     - sleep:
         do:
           io.cloudslang.base.utils.sleep:
-            - seconds: '5'
+            - seconds: '6'
         navigate:
           - SUCCESS: update_user
           - FAILURE: on_failure
