@@ -106,13 +106,13 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"otherMails\":[]' if requesterEmail else '')+(f'\",employeeLeaveDateTime\":\"{expirationDate}\"' if expirationDate else '')+ \"}\"}"
+            - body: "${\"{\"+(f'\"otherMails\":[\"{requesterEmail}\"\"]' if requesterEmail else '')+(f'\",employeeLeaveDateTime\":\"{expirationDate}\"' if expirationDate else '')+ \"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
           - http_result: '${return_result}'
         navigate:
-          - SUCCESS: update_user_othermails
+          - SUCCESS: update_user_success
           - FAILURE: http_error
     - guest_user_not_exists:
         do:
@@ -240,19 +240,6 @@ flow:
         navigate:
           - IS_NULL: sleep
           - IS_NOT_NULL: convert_epoc
-    - update_user_othermails:
-        do:
-          io.cloudslang.base.http.http_client_patch:
-            - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
-            - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${'{\"otherMails\":[\"'+ requesterEmail +'\"]}'}"
-            - content_type: application/json
-            - userId: '${userId}'
-        publish:
-          - http_result: '${return_result}'
-        navigate:
-          - SUCCESS: update_user_success
-          - FAILURE: http_error
     - display_name:
         do:
           io.cloudslang.base.json.json_path_query:
@@ -316,9 +303,6 @@ extensions:
           2aec1ed2-8ca1-5a3a-d2c1-31d47ca95554:
             targetId: 4304b1a2-5758-29f9-13b0-43f422dfb439
             port: SUCCESS
-      update_user_othermails:
-        x: 1240
-        'y': 760
       get_auth_token:
         x: 240
         'y': 120

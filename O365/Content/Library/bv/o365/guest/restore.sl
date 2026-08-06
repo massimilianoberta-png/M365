@@ -222,20 +222,7 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"accountEnabled\":true, \"otherMails\":[], \"employeeLeaveDateTime\":\"{expirationDate}\"')+\"}\"}"
-            - content_type: application/json
-            - userId: '${userId}'
-        publish:
-          - http_result: '${return_result}'
-        navigate:
-          - SUCCESS: update_user_othermails
-          - FAILURE: http_error
-    - update_user_othermails:
-        do:
-          io.cloudslang.base.http.http_client_patch:
-            - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
-            - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${'{\"otherMails\":[\"'+ requesterEmail +'\"]}'}"
+            - body: "${\"{\"+(f'\"accountEnabled\":true, \"otherMails\":[\"'+ requesterEmail +'\"], \"employeeLeaveDateTime\":\"{expirationDate}\"')+\"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
@@ -286,9 +273,6 @@ extensions:
       encode_url:
         x: 480
         'y': 80
-      update_user_othermails:
-        x: 1160
-        'y': 960
       get_auth_token:
         x: 280
         'y': 80
@@ -356,7 +340,7 @@ extensions:
           'y': 320
       SUCCESS:
         b0d521db-1dc6-426c-1a6b-26a6d33fcc64:
-          x: 1560
+          x: 1240
           'y': 960
         386c4d97-6a3a-a585-122c-f3203991eb99:
           x: 480

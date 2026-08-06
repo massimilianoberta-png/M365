@@ -109,13 +109,13 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
             - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${\"{\"+(f'\"employeeLeaveDateTime\":\"{expirationDate}\"')+',\"otherMails\":[]' + (f',\"officeLocation\": \"{companyName}\"' if companyName else '')+\"}\"}"
+            - body: "${\"{\"+(f'\"employeeLeaveDateTime\":\"{expirationDate}\"')+',\"otherMails\":[\"'+ requesterEmail +'\"]' + (f',\"officeLocation\": \"{companyName}\"' if companyName else '')+\"}\"}"
             - content_type: application/json
             - userId: '${userId}'
         publish:
           - http_result: '${return_result}'
         navigate:
-          - SUCCESS: update_user_othermails
+          - SUCCESS: update_user_success
           - FAILURE: messages_map
     - log_user_status:
         do:
@@ -186,19 +186,6 @@ flow:
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: FAILURE
-    - update_user_othermails:
-        do:
-          io.cloudslang.base.http.http_client_patch:
-            - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
-            - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${'{\"otherMails\":[\"'+ requesterEmail +'\"]}'}"
-            - content_type: application/json
-            - userId: '${userId}'
-        publish:
-          - http_result: '${return_result}'
-        navigate:
-          - SUCCESS: update_user_success
-          - FAILURE: messages_map
     - get_expiration_date:
         do:
           io.cloudslang.base.json.json_path_query:
@@ -257,9 +244,6 @@ extensions:
       messages_map:
         x: 560
         'y': 360
-      update_user_othermails:
-        x: 1120
-        'y': 720
       get_auth_token:
         x: 240
         'y': 120

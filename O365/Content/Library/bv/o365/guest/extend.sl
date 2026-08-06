@@ -114,12 +114,12 @@ flow:
           io.cloudslang.base.http.http_client_patch:
             - url: "${graph_base_url + '/users/' + user_id}"
             - headers: "${'Authorization: Bearer ' + auth_token}"
-            - body: "${'{\"otherMails\":[], \"employeeLeaveDateTime\": \"' + expirationDate + '\"}'}"
+            - body: "${'{\"otherMails\":[\"'+ requesterEmail +'\"], \"employeeLeaveDateTime\": \"' + expirationDate + '\"}'}"
             - content_type: application/json
         publish:
           - http_result: '${return_result}'
         navigate:
-          - SUCCESS: update_user_othermails
+          - SUCCESS: update_user_success
           - FAILURE: http_error
     - http_error:
         do:
@@ -132,19 +132,6 @@ flow:
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: FAILURE
-    - update_user_othermails:
-        do:
-          io.cloudslang.base.http.http_client_patch:
-            - url: "${graph_base_url + '/users/' + user_id.strip('\"')}"
-            - headers: "${'Authorization: Bearer ' + auth_token.strip('[]\"')}"
-            - body: "${'{\"otherMails\":[\"'+ requesterEmail +'\"]}'}"
-            - content_type: application/json
-            - userId: '${userId}'
-        publish:
-          - http_result: '${return_result}'
-        navigate:
-          - SUCCESS: update_user_success
-          - FAILURE: http_error
     - on_failure:
         - do_nothing:
             do:
@@ -179,9 +166,6 @@ extensions:
       encode_url:
         x: 440
         'y': 80
-      update_user_othermails:
-        x: 440
-        'y': 600
       get_auth_token:
         x: 280
         'y': 80
