@@ -189,7 +189,7 @@ flow:
     - sleep:
         do:
           io.cloudslang.base.utils.sleep:
-            - seconds: '5'
+            - seconds: '12'
         navigate:
           - SUCCESS: update_user_recycle
           - FAILURE: on_failure
